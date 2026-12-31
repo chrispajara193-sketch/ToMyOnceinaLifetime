@@ -2,7 +2,7 @@
   // ==================================================
   // ✏️ 1. EDIT YOUR LETTER & MUSIC HERE
   // ==================================================
-  const YOUTUBE_URL = "https://www.youtube.com/watch?v=YOUR_VIDEO_ID_HERE";
+  const YOUTUBE_URL = "https://www.youtube.com/watch?v=QN4AXELaVXY&list=RDQN4AXELaVXY&start_radio=1";
   const MUSIC_VOLUME = 45;   // 0 to 100
   const START_SECONDS = 0;   // Skip intro seconds if you want
 
