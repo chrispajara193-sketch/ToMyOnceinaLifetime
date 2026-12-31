@@ -14,7 +14,7 @@
     dateLabel: "New Year's Eve • 2026 → 2027",
     defaultGreeting: "To you,",
     paragraphs: [
-      "As the sky gets ready to light up for 2027, I found myself looking back on the people who mattered deeply to me—and it was you.",
+      "As the sky gets ready to light up for 2027, I found myself looking back on the person who mattered deeply to me—and it was you.",
       "Things may have changed, and life may have carried us down different paths, but that doesn't erase the warmth, the laughter, or the parts of me that grew because I once knew you.",
       "This isn't a message asking for anything back. I just wanted to carry zero bitterness into the new year, and let you know that I still wish you well—sincerely and quietly.",
       "May 2027 be gentle with your heart. May it bring you quiet mornings, genuine peace, and people who love you the way you deserve to be loved.",
