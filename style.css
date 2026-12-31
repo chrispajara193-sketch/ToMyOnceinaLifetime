@@ -31,78 +31,203 @@ html, body {
   z-index: 0;
 }
 
-/* Music toggle button */
-.music-btn {
+/* =========================================
+   Minimal Spinning Vinyl Music Player
+   ========================================= */
+.vinyl-player {
   position: fixed;
-  top: 18px;
-  right: 18px;
-  z-index: 10;
-  width: 42px;
-  height: 42px;
+  left: 20px;
+  bottom: 20px;
+  z-index: 12;
+  max-width: calc(100vw - 40px);
+  padding: 8px 14px 8px 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+  color: #f5ede2;
+  background: rgba(21, 18, 33, 0.62);
+  border: 1px solid rgba(255, 232, 199, 0.16);
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.25s ease, transform 0.2s ease, background 0.25s ease;
+}
+
+.vinyl-player:hover {
+  border-color: rgba(236, 201, 146, 0.42);
+  background: rgba(26, 22, 41, 0.78);
+  transform: translateY(-2px);
+}
+
+.vinyl-player:active {
+  transform: scale(0.97);
+}
+
+.vinyl-player.is-playing {
+  border-color: rgba(236, 201, 146, 0.34);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(236, 201, 146, 0.1);
+}
+
+/* Vinyl disc + static light reflection */
+.vinyl-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.vinyl-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 42%,
+    rgba(255, 255, 255, 0) 62%,
+    rgba(255, 232, 199, 0.14) 100%
+  );
+  pointer-events: none;
+}
+
+.vinyl-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
-  color: rgba(245, 237, 226, 0.72);
-  background: rgba(21, 18, 33, 0.55);
-  border: 1px solid rgba(255, 232, 199, 0.2);
   border-radius: 50%;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  background:
+    repeating-radial-gradient(
+      circle at center,
+      #16131c 0px,
+      #16131c 2px,
+      #25202e 3px,
+      #14121a 4px
+    );
+  border: 1px solid rgba(255, 232, 199, 0.14);
+  animation: vinylSpin 7.5s linear infinite;
+  animation-play-state: paused;
 }
 
-.music-btn:hover {
-  color: #f5ede2;
-  border-color: rgba(236, 201, 146, 0.55);
-  transform: scale(1.06);
+.vinyl-player.is-playing .vinyl-disc {
+  animation-play-state: running;
 }
 
-.music-btn.is-playing {
-  color: var(--gold);
-  border-color: rgba(236, 201, 146, 0.5);
-  box-shadow: 0 0 18px rgba(236, 201, 146, 0.22);
+/* Champagne gold center label + spindle hole */
+.vinyl-label {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f5d8b2, var(--gold-deep));
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.music-btn.is-muted {
-  opacity: 0.5;
+.vinyl-label::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #14121a;
 }
 
-/* Compact corner YouTube player (reliable on mobile & desktop) */
-.yt-wrap {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 10;
-  width: 200px;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
+/* Song title & artist */
+.song-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 175px;
+  line-height: 1.25;
+}
+
+.song-title {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #fbf3e8;
+  white-space: nowrap;
   overflow: hidden;
-  background: #0d0c16;
-  border: 1px solid rgba(236, 201, 146, 0.25);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-  opacity: 0.85;
-  transition: opacity 0.25s ease;
+  text-overflow: ellipsis;
 }
 
-.yt-wrap:hover {
-  opacity: 1;
+.song-artist {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: rgba(236, 201, 146, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
 }
 
-.yt-wrap iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
+/* Minimal CSS Play / Pause Icon */
+.play-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+}
+
+/* Play triangle (default) */
+.play-icon::before {
+  content: "";
   display: block;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-style: solid;
+  border-width: 5.5px 0 5.5px 9px;
+  border-color: transparent transparent transparent rgba(245, 237, 226, 0.82);
+  transition: all 0.2s ease;
+}
+
+/* Pause bars (when playing) */
+.vinyl-player.is-playing .play-icon::before {
+  width: 3px;
+  height: 10px;
+  margin-left: 0;
+  border: none;
+  background: var(--gold);
+  border-radius: 1px;
+  transform: translateX(-3px);
+  box-shadow: 6px 0 0 var(--gold);
+}
+
+/* Invisible YouTube audio engine (kept inside viewport for mobile browsers) */
+.yt-engine {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0.001;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
 }
 
 .yt-error {
   position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 11;
-  max-width: 250px;
+  left: 20px;
+  bottom: 88px;
+  z-index: 12;
+  max-width: 260px;
   padding: 10px 14px;
   font-size: 0.78rem;
   line-height: 1.4;
@@ -112,18 +237,19 @@ html, body {
   border-radius: 10px;
 }
 
-/* Main stage */
+/* =========================================
+   Main Stage & Envelope
+   ========================================= */
 .stage {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  padding: 40px 20px 120px;
+  padding: 40px 20px 104px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Sealed Envelope Card */
 .envelope-view {
   width: 100%;
   max-width: 440px;
@@ -257,7 +383,9 @@ html, body {
   transform: scale(0.97);
 }
 
-/* Opened Letter */
+/* =========================================
+   Opened Letter
+   ========================================= */
 .letter-view {
   width: 100%;
   max-width: 650px;
@@ -401,6 +529,11 @@ body.is-2027 .letter-ny-box {
   transition: opacity 0.38s ease, transform 0.38s ease;
 }
 
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @keyframes floatIn {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
@@ -416,12 +549,21 @@ body.is-2027 .letter-ny-box {
 }
 
 @media (max-width: 520px) {
-  .yt-wrap {
-    width: 150px;
-    left: 10px;
-    bottom: 10px;
+  .vinyl-player {
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+  }
+  .vinyl-player:hover {
+    transform: translateX(-50%) translateY(-2px);
+  }
+  .vinyl-player:active {
+    transform: translateX(-50%) scale(0.97);
+  }
+  .song-meta {
+    max-width: 150px;
   }
   .stage {
-    padding-bottom: 115px;
+    padding-bottom: 100px;
   }
 }
