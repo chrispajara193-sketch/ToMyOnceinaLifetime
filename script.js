@@ -22,7 +22,7 @@
     newYearWish: "Happy New Year 2027. Wishing you light, peace, and everything good ahead.",
     closing: "With gratitude for what once was,",
     from: "Zyzy",
-    ps: "Take care always, okay?.",
+    ps: "Take care always, okay?",
   };
 
   // Counts down to Jan 1, 2027 midnight in the visitor's local time.
