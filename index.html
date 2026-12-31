@@ -12,9 +12,22 @@
 <body>
   <canvas id="sky-canvas"></canvas>
 
-  <!-- Music controls & compact YouTube player -->
-  <button type="button" class="music-btn" id="music-btn" aria-label="Toggle music" title="Toggle music">♪</button>
-  <div class="yt-wrap" id="yt-wrap">
+  <!-- Minimal Spinning Vinyl Music Player -->
+  <button type="button" class="vinyl-player" id="vinyl-player" aria-label="Play or pause music">
+    <span class="vinyl-wrap" aria-hidden="true">
+      <span class="vinyl-disc">
+        <span class="vinyl-label"></span>
+      </span>
+    </span>
+    <span class="song-meta">
+      <span class="song-title" id="song-title">Loading song...</span>
+      <span class="song-artist" id="song-artist">Tap to play</span>
+    </span>
+    <span class="play-icon" id="play-icon" aria-hidden="true"></span>
+  </button>
+
+  <!-- YouTube audio engine (kept tucked in viewport for mobile reliability) -->
+  <div class="yt-engine" id="yt-engine" aria-hidden="true">
     <div id="yt-player"></div>
   </div>
   <p class="yt-error hidden" id="yt-error"></p>
