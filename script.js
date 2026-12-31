@@ -188,6 +188,23 @@
   // Try autoplay immediately on page load; if blocked, first click/tap anywhere starts it with sound
   startAudio(false);
 
+  const introOverlay = document.getElementById("intro-overlay");
+  const introTitle = document.getElementById("intro-title");
+  const introBtn = document.getElementById("intro-btn");
+
+  if (introOverlay && introBtn) {
+    if (recipient) {
+      introTitle.textContent = `For ${recipient}`;
+    }
+    introBtn.addEventListener("click", () => {
+      removeFirstGestureUnlock();
+      userPaused = false;
+      startAudio(true); // Plays immediately with smooth fade-in
+      introOverlay.classList.add("is-leaving");
+      setTimeout(() => introOverlay.classList.add("hidden"), 850);
+    });
+  }
+
   // Click vinyl disc to toggle play / pause
   els.vinylPlayer.addEventListener("click", (e) => {
     e.stopPropagation();
