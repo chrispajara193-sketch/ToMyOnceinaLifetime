@@ -8,7 +8,7 @@
 
   const LETTER = {
     // Recipient's name (leave "" for no name, or override in URL with ?to=Alex)
-    to: "",
+    to: "My Once In A Lifetime",
 
     dateLabel: "New Year's Eve • 2026 → 2027",
     defaultGreeting: "To you,",
