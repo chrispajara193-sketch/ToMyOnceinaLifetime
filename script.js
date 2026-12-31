@@ -143,30 +143,45 @@
   }
 
   function unmuteAndPlay() {
-    if (!ytReady || !ytPlayer || userPaused) return;
-    isMutedAutoplay = false;
-    ytPlayer.unMute();
-    ytPlayer.setVolume(MUSIC_VOLUME);
-    ytPlayer.playVideo();
+    if (!ytReady || !ytPlayer) return;
+    userPaused = false;
+    try {
+      ytPlayer.unMute();
+      ytPlayer.setVolume(MUSIC_VOLUME);
+      if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
+        ytPlayer.playVideo();
+      }
+      // Verify it actually unmuted
+      setTimeout(() => {
+        if (ytPlayer && typeof ytPlayer.isMuted === "function" && !ytPlayer.isMuted()) {
+          isMutedAutoplay = false;
+          removeFirstGestureUnlock();
+          els.songArtist.textContent = displayArtist;
+        }
+      }, 200);
+    } catch (err) {
+      console.warn("YouTube unmute error:", err);
+    }
   }
 
   function removeFirstGestureUnlock() {
     if (!gestureListenerAttached) return;
     gestureListenerAttached = false;
-    document.removeEventListener("pointerdown", onFirstGesture);
+    document.removeEventListener("click", onFirstGesture);
+    document.removeEventListener("touchend", onFirstGesture);
     document.removeEventListener("keydown", onFirstGesture);
   }
 
   function onFirstGesture(e) {
     if (e.target && e.target.closest("#vinyl-player")) return;
-    removeFirstGestureUnlock();
     unmuteAndPlay();
   }
 
   function attachFirstGestureUnlock() {
     if (gestureListenerAttached || userPaused) return;
     gestureListenerAttached = true;
-    document.addEventListener("pointerdown", onFirstGesture, { passive: true });
+    document.addEventListener("click", onFirstGesture, { passive: true });
+    document.addEventListener("touchend", onFirstGesture, { passive: true });
     document.addEventListener("keydown", onFirstGesture, { passive: true });
   }
 
