@@ -1,0 +1,335 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --ink: #2c2623;
+  --ink-soft: #635852;
+  --paper: rgba(250, 245, 237, 0.94);
+  --gold: #ecc992;
+  --gold-deep: #c99262;
+  --rose-line: rgba(139, 108, 92, 0.22);
+}
+
+html, body {
+  min-height: 100%;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #f5ede2;
+  background: radial-gradient(circle at 50% 108%, #342338 0%, #171429 48%, #090912 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+#sky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 36px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sealed Envelope Card */
+.envelope-view {
+  width: 100%;
+  max-width: 440px;
+  animation: floatIn 0.9s ease both;
+}
+
+.envelope-card {
+  padding: 40px 30px 38px;
+  text-align: center;
+  background: rgba(21, 18, 33, 0.62);
+  border: 1px solid rgba(255, 232, 199, 0.17);
+  border-radius: 26px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.5);
+}
+
+/* Minimal New Year Countdown inside the card */
+.ny-kicker {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(236, 201, 146, 0.82);
+  margin-bottom: 10px;
+}
+
+.mini-countdown {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  color: #fff4e4;
+}
+
+.cd-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.cd-num {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.9rem, 6vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(236, 201, 146, 0.3);
+}
+
+.cd-lbl {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: rgba(245, 237, 226, 0.55);
+}
+
+.cd-sep {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.5rem;
+  color: rgba(236, 201, 146, 0.45);
+}
+
+.midnight-note {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.65rem, 5.5vw, 2.15rem);
+  font-weight: 600;
+  color: var(--gold);
+  text-shadow: 0 0 22px rgba(236, 201, 146, 0.48);
+  animation: textReveal 0.8s ease both;
+}
+
+.divider {
+  width: 56px;
+  height: 1px;
+  margin: 24px auto 26px;
+  background: linear-gradient(90deg, transparent, rgba(236, 201, 146, 0.45), transparent);
+}
+
+.seal {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  color: #1f1719;
+  background: radial-gradient(circle at 35% 30%, #f5d8b2, var(--gold-deep));
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(201, 146, 98, 0.35);
+}
+
+.env-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.85rem, 6vw, 2.35rem);
+  font-weight: 500;
+  color: #fbf3e8;
+  letter-spacing: 0.01em;
+}
+
+.env-hint {
+  margin-top: 10px;
+  font-size: 0.93rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(245, 237, 226, 0.68);
+}
+
+.open-btn {
+  margin-top: 26px;
+  padding: 12px 30px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1f1719;
+  background: linear-gradient(135deg, #f3d7b3, #d9a773);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+  box-shadow: 0 8px 24px rgba(217, 167, 115, 0.28);
+}
+
+.open-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(217, 167, 115, 0.42);
+}
+
+.open-btn:active {
+  transform: scale(0.97);
+}
+
+/* Opened Letter */
+.letter-view {
+  width: 100%;
+  max-width: 650px;
+  animation: unfold 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.letter-paper {
+  padding: clamp(32px, 6vw, 56px) clamp(24px, 6vw, 52px);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 28px 75px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(226, 184, 135, 0.22);
+}
+
+.letter-date {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #937d70;
+  margin-bottom: 18px;
+}
+
+.letter-greeting {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2rem, 5.5vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+
+.letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.letter-body p {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.2rem, 3vw, 1.38rem);
+  font-weight: 400;
+  line-height: 1.72;
+  color: #362e2a;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: textReveal 0.8s ease forwards;
+}
+
+.letter-ny-box {
+  margin-top: 28px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(217, 167, 115, 0.12);
+  border: 1px solid rgba(201, 146, 98, 0.28);
+  border-radius: 12px;
+}
+
+.ny-star {
+  color: #b88252;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.letter-ny-wish {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.18rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #4d3c33;
+}
+
+body.is-2027 .letter-ny-box {
+  background: rgba(217, 167, 115, 0.2);
+  border-color: rgba(201, 146, 98, 0.5);
+}
+
+.letter-signoff {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rose-line);
+}
+
+.letter-closing {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.letter-from {
+  margin-top: 6px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.letter-ps {
+  margin-top: 22px;
+  font-size: 0.88rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: #7c6d64;
+}
+
+.close-btn {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 8px 0;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c7669;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(140, 118, 105, 0.35);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.close-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.fade-out {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes textReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
