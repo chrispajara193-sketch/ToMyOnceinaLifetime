@@ -179,24 +179,58 @@
       }
 
       // Open / fold transitions
-      els.openBtn.addEventListener("click", () => {
-        els.envelopeView.classList.add("fade-out");
-        setTimeout(() => {
-          els.envelopeView.classList.add("hidden");
-          els.envelopeView.classList.remove("fade-out");
-          els.letterView.classList.remove("hidden");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }, 420);
-      });
+      const bgMusic = document.getElementById("bg-music");
+const musicBtn = document.getElementById("music-btn");
+const TARGET_VOLUME = 0.45; // 0.0 (silent) to 1.0 (full volume)
+let fadeTimer = null;
+let musicMutedByUser = false;
 
-      els.closeBtn.addEventListener("click", () => {
-        els.letterView.classList.add("fade-out");
-        setTimeout(() => {
-          els.letterView.classList.add("hidden");
-          els.letterView.classList.remove("fade-out");
-          els.envelopeView.classList.remove("hidden");
-        }, 380);
-      });
+function playWithFade() {
+  if (!bgMusic || musicMutedByUser) return;
+  clearInterval(fadeTimer);
+  bgMusic.volume = 0;
+  bgMusic.play()
+    .then(() => {
+      musicBtn.classList.add("is-playing");
+      musicBtn.classList.remove("is-muted");
+      fadeTimer = setInterval(() => {
+        if (bgMusic.volume + 0.03 >= TARGET_VOLUME) {
+          bgMusic.volume = TARGET_VOLUME;
+          clearInterval(fadeTimer);
+        } else {
+          bgMusic.volume += 0.03;
+        }
+      }, 80);
+    })
+    .catch(() => {
+      // File missing or blocked — fails silently
+    });
+}
+
+musicBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  clearInterval(fadeTimer);
+  if (bgMusic.paused) {
+    musicMutedByUser = false;
+    playWithFade();
+  } else {
+    musicMutedByUser = true;
+    bgMusic.pause();
+    musicBtn.classList.remove("is-playing");
+    musicBtn.classList.add("is-muted");
+  }
+});
+
+els.openBtn.addEventListener("click", () => {
+  playWithFade();
+  els.envelopeView.classList.add("fade-out");
+  setTimeout(() => {
+    els.envelopeView.classList.add("hidden");
+    els.envelopeView.classList.remove("fade-out");
+    els.letterView.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, 420);
+});
 
       // ==================================================
       // Countdown logic
