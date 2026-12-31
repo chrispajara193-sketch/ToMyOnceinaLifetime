@@ -2,7 +2,7 @@
   // ==================================================
   // ✏️ 1. EDIT YOUR SONG, LETTER & COUNTDOWN HERE
   // ==================================================
-  const AUDIO_FILE = "song.mp3";     // Exact filename in your repo
+  const AUDIO_FILE = "Sol at Luna - Geiko (Lyrics).mp3";     // Exact filename in your repo
   const MUSIC_VOLUME = 0.6;          // 0.0 (silent) to 1.0 (full volume)
   const START_SECONDS = 0;           // Skip intro seconds if you want
 
