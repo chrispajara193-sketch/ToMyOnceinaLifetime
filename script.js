@@ -2,14 +2,12 @@
   // ==================================================
   // ✏️ 1. EDIT YOUR SONG, LETTER & COUNTDOWN HERE
   // ==================================================
-  const YOUTUBE_URL = "https://www.youtube.com/watch?v=QN4AXELaVXY&list=RDQN4AXELaVXY&start_radio=1";
+  const AUDIO_FILE = "song.mp3";     // Exact filename in your repo
+  const MUSIC_VOLUME = 0.6;          // 0.0 (silent) to 1.0 (full volume)
+  const START_SECONDS = 0;           // Skip intro seconds if you want
 
-  // Clean title & singer shown on the vinyl pill (leave "" to auto-fill from YouTube)
   const SONG_TITLE = "Sol at Luna";
   const SONG_ARTIST = "Geiko";
-
-  const MUSIC_VOLUME = 45;  // 0 to 100
-  const START_SECONDS = 0;  // Skip intro seconds if you want
 
   const LETTER = {
     to: "My Once In A Lifetime",
@@ -93,75 +91,30 @@
   }
 
   // ==================================================
-  // 2. MINIMAL SPINNING VINYL + SMART AUTOPLAY
+  // 2. MINIMAL SPINNING VINYL + MP3 AUDIO PLAYER
   // ==================================================
-  function extractYouTubeId(input) {
-    if (!input) return "";
-    const trimmed = input.trim();
-    if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-    const match = trimmed.match(
-      /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|music\.youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/
-    );
-    return match ? match[1] : "";
+  els.songTitle.textContent = SONG_TITLE;
+  els.songArtist.textContent = SONG_ARTIST;
+
+  const audio = new Audio(AUDIO_FILE);
+  audio.loop = true;
+  audio.preload = "auto";
+  audio.volume = MUSIC_VOLUME;
+
+  if (START_SECONDS > 0) {
+    audio.addEventListener("loadedmetadata", () => {
+      if (audio.currentTime < START_SECONDS) {
+        audio.currentTime = START_SECONDS;
+      }
+    }, { once: true });
   }
 
-  const videoId = extractYouTubeId(YOUTUBE_URL);
-  let ytPlayer = null;
-  let ytReady = false;
-  let isPlaying = false;
-  let isMutedAutoplay = false;
   let userPaused = false;
+  let fadeTimer = null;
   let gestureListenerAttached = false;
 
-  let displayTitle = SONG_TITLE.trim() || "Our Song";
-  let displayArtist = SONG_ARTIST.trim() || "";
-  els.songTitle.textContent = displayTitle;
-  els.songArtist.textContent = displayArtist;
-
   function setPlayingUI(playing) {
-    isPlaying = playing;
-    if (playing) {
-      els.vinylPlayer.classList.add("is-playing");
-    } else {
-      els.vinylPlayer.classList.remove("is-playing");
-    }
-    els.songArtist.textContent = displayArtist;
-  }
-
-  function syncMetadataFromYouTube() {
-    if (!ytPlayer || typeof ytPlayer.getVideoData !== "function") return;
-    const data = ytPlayer.getVideoData();
-    if (!data) return;
-    if (!SONG_TITLE.trim() && data.title) {
-      displayTitle = data.title;
-      els.songTitle.textContent = displayTitle;
-    }
-    if (!SONG_ARTIST.trim() && data.author) {
-      displayArtist = data.author.replace(/ - Topic$/i, "");
-      els.songArtist.textContent = displayArtist;
-    }
-  }
-
-  function unmuteAndPlay() {
-    if (!ytReady || !ytPlayer) return;
-    userPaused = false;
-    try {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(MUSIC_VOLUME);
-      if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
-        ytPlayer.playVideo();
-      }
-      // Verify it actually unmuted
-      setTimeout(() => {
-        if (ytPlayer && typeof ytPlayer.isMuted === "function" && !ytPlayer.isMuted()) {
-          isMutedAutoplay = false;
-          removeFirstGestureUnlock();
-          els.songArtist.textContent = displayArtist;
-        }
-      }, 200);
-    } catch (err) {
-      console.warn("YouTube unmute error:", err);
-    }
+    els.vinylPlayer.classList.toggle("is-playing", playing);
   }
 
   function removeFirstGestureUnlock() {
@@ -174,7 +127,7 @@
 
   function onFirstGesture(e) {
     if (e.target && e.target.closest("#vinyl-player")) return;
-    unmuteAndPlay();
+    startAudio(true);
   }
 
   function attachFirstGestureUnlock() {
@@ -185,104 +138,74 @@
     document.addEventListener("keydown", onFirstGesture, { passive: true });
   }
 
-  if (!videoId) {
-    els.vinylPlayer.classList.add("hidden");
-  } else {
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
+  function startAudio(fade = true) {
+    if (userPaused) return;
+    clearInterval(fadeTimer);
 
-    const playerVars = {
-      autoplay: 1,
-      controls: 0,
-      disablekb: 1,
-      loop: 1,
-      playlist: videoId,
-      start: START_SECONDS,
-      modestbranding: 1,
-      rel: 0,
-      playsinline: 1,
-    };
-
-    if (window.location.protocol.startsWith("http")) {
-      playerVars.origin = window.location.origin;
+    if (fade && audio.paused) {
+      audio.volume = 0;
+    } else {
+      audio.volume = MUSIC_VOLUME;
     }
 
-    window.onYouTubeIframeAPIReady = () => {
-      ytPlayer = new YT.Player("yt-player", {
-        videoId,
-        playerVars,
-        events: {
-          onReady: () => {
-            ytReady = true;
-            syncMetadataFromYouTube();
-            attachFirstGestureUnlock();
-
-            // 1) Try unmuted autoplay first
-            ytPlayer.setVolume(MUSIC_VOLUME);
-            ytPlayer.playVideo();
-
-            // 2) If browser blocked unmuted sound, start muted so the disc spins right away
-            //    and unmute automatically on the very first click/tap anywhere
-            setTimeout(() => {
-              if (!isPlaying && !userPaused) {
-                isMutedAutoplay = true;
-                ytPlayer.mute();
-                ytPlayer.playVideo();
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          removeFirstGestureUnlock();
+          setPlayingUI(true);
+          if (fade && audio.volume < MUSIC_VOLUME) {
+            fadeTimer = setInterval(() => {
+              if (audio.paused || audio.volume + 0.04 >= MUSIC_VOLUME) {
+                audio.volume = MUSIC_VOLUME;
+                clearInterval(fadeTimer);
+              } else {
+                audio.volume = Math.min(MUSIC_VOLUME, audio.volume + 0.04);
               }
-            }, 500);
-          },
-          onStateChange: (e) => {
-            syncMetadataFromYouTube();
-            if (e.data === YT.PlayerState.PLAYING) {
-              setPlayingUI(true);
-              if (!ytPlayer.isMuted()) {
-                isMutedAutoplay = false;
-                removeFirstGestureUnlock();
-              }
-            } else if (e.data === YT.PlayerState.PAUSED) {
-              setPlayingUI(false);
-            } else if (e.data === YT.PlayerState.ENDED) {
-              ytPlayer.seekTo(START_SECONDS, true);
-              ytPlayer.playVideo();
-            }
-          },
-          onError: (e) => {
-            removeFirstGestureUnlock();
-            els.vinylPlayer.classList.add("hidden");
-            if (e.data === 101 || e.data === 150) {
-              els.ytError.textContent = "This YouTube video doesn't allow embedding. Try a lyric or audio upload instead.";
-              els.ytError.classList.remove("hidden");
-            }
-          },
-        },
-      });
-    };
+            }, 60);
+          } else {
+            audio.volume = MUSIC_VOLUME;
+          }
+        })
+        .catch(() => {
+          // Browser blocked autoplay until first click/tap
+          setPlayingUI(false);
+          attachFirstGestureUnlock();
+        });
+    }
   }
 
-  // Click vinyl disc: if silently autoplaying, unmute instead of pausing
+  audio.addEventListener("play", () => setPlayingUI(true));
+  audio.addEventListener("pause", () => setPlayingUI(false));
+  audio.addEventListener("error", () => {
+    setPlayingUI(false);
+    if (els.ytError) {
+      els.ytError.textContent = `Couldn't load "${AUDIO_FILE}". Make sure the filename matches exactly in your repo.`;
+      els.ytError.classList.remove("hidden");
+    }
+  });
+
+  // Try autoplay immediately on page load; if blocked, first click/tap anywhere starts it with sound
+  startAudio(false);
+
+  // Click vinyl disc to toggle play / pause
   els.vinylPlayer.addEventListener("click", (e) => {
     e.stopPropagation();
     removeFirstGestureUnlock();
-    if (!ytReady || !ytPlayer) return;
+    clearInterval(fadeTimer);
 
-    if (isMutedAutoplay || ytPlayer.isMuted()) {
+    if (audio.paused) {
       userPaused = false;
-      unmuteAndPlay();
-    } else if (isPlaying) {
-      userPaused = true;
-      ytPlayer.pauseVideo();
-      setPlayingUI(false);
+      startAudio(true);
     } else {
-      userPaused = false;
-      unmuteAndPlay();
+      userPaused = true;
+      audio.pause();
     }
   });
 
   // Open / fold letter transitions
   els.openBtn.addEventListener("click", () => {
-    removeFirstGestureUnlock();
-    if (!userPaused) unmuteAndPlay();
+    if (!userPaused && audio.paused) startAudio(true);
 
     els.envelopeView.classList.add("fade-out");
     setTimeout(() => {
