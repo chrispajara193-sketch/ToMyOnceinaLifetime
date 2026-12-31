@@ -4,27 +4,23 @@
   // ==================================================
   const YOUTUBE_URL = "https://www.youtube.com/watch?v=QN4AXELaVXY&list=RDQN4AXELaVXY&start_radio=1";
 
-  // Leave "" to auto-fill from the YouTube video, or type your own clean title & singer:
-  const SONG_TITLE = "";    // e.g. "Bawat Piyesa"
-  const SONG_ARTIST = "";   // e.g. "Munimuni"
+  // Clean title & singer shown on the vinyl pill (leave "" to auto-fill from YouTube)
+  const SONG_TITLE = "Sol at Luna";
+  const SONG_ARTIST = "Geiko";
 
   const MUSIC_VOLUME = 45;  // 0 to 100
   const START_SECONDS = 0;  // Skip intro seconds if you want
 
   const LETTER = {
-    // Recipient's name (leave "" for no name, or override in URL with ?to=Alex)
     to: "My Once In A Lifetime",
-
     dateLabel: "New Year's Eve • 2026 → 2027",
     defaultGreeting: "To you,",
-
     paragraphs: [
       "As the sky gets ready to light up for 2027, I found myself looking back on the people who mattered deeply to me—and you were one of them.",
       "Things may have changed, and life may have carried us down different paths, but that doesn't erase the warmth, the laughter, or the parts of me that grew because I once knew you.",
       "This isn't a message asking for anything back. I just wanted to carry zero bitterness into the new year, and let you know that I still wish you well—sincerely and quietly.",
       "May 2027 be gentle with your heart. May it bring you quiet mornings, genuine peace, and people who love you the way you deserve to be loved.",
     ],
-
     newYearWish: "Happy New Year 2027. Wishing you light, peace, and everything good ahead.",
     closing: "With gratitude for what once was,",
     from: "Me",
@@ -32,7 +28,7 @@
   };
 
   // Counts down to Jan 1, 2027 midnight in the visitor's local time.
-  // To lock it to Philippine Time (+08:00) for someone abroad, swap this line for:
+  // To lock it to Philippine Time (+08:00), swap this line for:
   // const TARGET_TIME = new Date("2027-01-01T00:00:00+08:00").getTime();
   const TARGET_TIME = new Date(2027, 0, 1, 0, 0, 0).getTime();
   // ==================================================
@@ -97,7 +93,7 @@
   }
 
   // ==================================================
-  // 2. MINIMAL SPINNING VINYL + YOUTUBE AUTOPLAY
+  // 2. MINIMAL SPINNING VINYL + SMART AUTOPLAY
   // ==================================================
   function extractYouTubeId(input) {
     if (!input) return "";
@@ -113,28 +109,23 @@
   let ytPlayer = null;
   let ytReady = false;
   let isPlaying = false;
+  let isMutedAutoplay = false;
   let userPaused = false;
   let gestureListenerAttached = false;
 
-  // Set initial labels
   let displayTitle = SONG_TITLE.trim() || "Our Song";
   let displayArtist = SONG_ARTIST.trim() || "";
   els.songTitle.textContent = displayTitle;
-  els.songArtist.textContent = displayArtist || "Loading...";
+  els.songArtist.textContent = displayArtist;
 
-  function setPlayingUI(playing, waitingForTap = false) {
+  function setPlayingUI(playing) {
     isPlaying = playing;
     if (playing) {
       els.vinylPlayer.classList.add("is-playing");
-      els.songArtist.textContent = displayArtist || "Now playing";
     } else {
       els.vinylPlayer.classList.remove("is-playing");
-      if (waitingForTap) {
-        els.songArtist.textContent = displayArtist ? `${displayArtist} • Tap to play` : "Tap anywhere to play";
-      } else {
-        els.songArtist.textContent = displayArtist || "Paused";
-      }
     }
+    els.songArtist.textContent = displayArtist;
   }
 
   function syncMetadataFromYouTube() {
@@ -147,10 +138,16 @@
     }
     if (!SONG_ARTIST.trim() && data.author) {
       displayArtist = data.author.replace(/ - Topic$/i, "");
-      if (isPlaying) {
-        els.songArtist.textContent = displayArtist;
-      }
+      els.songArtist.textContent = displayArtist;
     }
+  }
+
+  function unmuteAndPlay() {
+    if (!ytReady || !ytPlayer || userPaused) return;
+    isMutedAutoplay = false;
+    ytPlayer.unMute();
+    ytPlayer.setVolume(MUSIC_VOLUME);
+    ytPlayer.playVideo();
   }
 
   function removeFirstGestureUnlock() {
@@ -161,13 +158,9 @@
   }
 
   function onFirstGesture(e) {
-    // If they clicked the vinyl button itself, let its click handler manage toggle
     if (e.target && e.target.closest("#vinyl-player")) return;
     removeFirstGestureUnlock();
-    if (!userPaused && ytReady && ytPlayer) {
-      ytPlayer.setVolume(MUSIC_VOLUME);
-      ytPlayer.playVideo();
-    }
+    unmuteAndPlay();
   }
 
   function attachFirstGestureUnlock() {
@@ -175,12 +168,6 @@
     gestureListenerAttached = true;
     document.addEventListener("pointerdown", onFirstGesture, { passive: true });
     document.addEventListener("keydown", onFirstGesture, { passive: true });
-  }
-
-  function tryStartMusic() {
-    if (!ytReady || !ytPlayer || userPaused) return;
-    ytPlayer.setVolume(MUSIC_VOLUME);
-    ytPlayer.playVideo();
   }
 
   if (!videoId) {
@@ -213,25 +200,33 @@
         events: {
           onReady: () => {
             ytReady = true;
-            ytPlayer.setVolume(MUSIC_VOLUME);
             syncMetadataFromYouTube();
-            tryStartMusic();
+            attachFirstGestureUnlock();
 
-            // If browser blocked autoplay, wait gracefully for first tap anywhere
+            // 1) Try unmuted autoplay first
+            ytPlayer.setVolume(MUSIC_VOLUME);
+            ytPlayer.playVideo();
+
+            // 2) If browser blocked unmuted sound, start muted so the disc spins right away
+            //    and unmute automatically on the very first click/tap anywhere
             setTimeout(() => {
               if (!isPlaying && !userPaused) {
-                setPlayingUI(false, true);
-                attachFirstGestureUnlock();
+                isMutedAutoplay = true;
+                ytPlayer.mute();
+                ytPlayer.playVideo();
               }
-            }, 900);
+            }, 500);
           },
           onStateChange: (e) => {
             syncMetadataFromYouTube();
             if (e.data === YT.PlayerState.PLAYING) {
-              removeFirstGestureUnlock();
-              setPlayingUI(true, false);
+              setPlayingUI(true);
+              if (!ytPlayer.isMuted()) {
+                isMutedAutoplay = false;
+                removeFirstGestureUnlock();
+              }
             } else if (e.data === YT.PlayerState.PAUSED) {
-              setPlayingUI(false, false);
+              setPlayingUI(false);
             } else if (e.data === YT.PlayerState.ENDED) {
               ytPlayer.seekTo(START_SECONDS, true);
               ytPlayer.playVideo();
@@ -250,25 +245,30 @@
     };
   }
 
-  // Click vinyl disc pill to toggle play / pause
+  // Click vinyl disc: if silently autoplaying, unmute instead of pausing
   els.vinylPlayer.addEventListener("click", (e) => {
     e.stopPropagation();
     removeFirstGestureUnlock();
     if (!ytReady || !ytPlayer) return;
 
-    if (isPlaying) {
+    if (isMutedAutoplay || ytPlayer.isMuted()) {
+      userPaused = false;
+      unmuteAndPlay();
+    } else if (isPlaying) {
       userPaused = true;
       ytPlayer.pauseVideo();
-      setPlayingUI(false, false);
+      setPlayingUI(false);
     } else {
       userPaused = false;
-      tryStartMusic();
+      unmuteAndPlay();
     }
   });
 
-  // Open / fold letter transitions (also triggers play if autoplay was blocked)
+  // Open / fold letter transitions
   els.openBtn.addEventListener("click", () => {
-    if (!userPaused && !isPlaying) tryStartMusic();
+    removeFirstGestureUnlock();
+    if (!userPaused) unmuteAndPlay();
+
     els.envelopeView.classList.add("fade-out");
     setTimeout(() => {
       els.envelopeView.classList.add("hidden");
